@@ -11,12 +11,12 @@
 2. **Checkout dialog** (`CheckoutDialog`) collects name, email and a 10-digit Indian mobile number (validated in the
    browser and on the server, stored as `+91…`, and prefilled into Razorpay so its window doesn't ask again) → `POST /api/checkout/create-order`.
    The server validates input, rate-limits, applies the test allowlist, and creates a Razorpay order for
-   **59900 paise INR**, fixed in `src/lib/commerce/config.ts`. Any amount from the browser is ignored.
+   **29900 paise INR**, fixed in `src/lib/commerce/config.ts`. Any amount from the browser is ignored.
    Checkout answers every email the same way (no "already purchased" reply, which would reveal buyers); existing buyers use the "Get a fresh download link" form instead.
 3. **Razorpay Standard Checkout** (`checkout.razorpay.com/v1/checkout.js`) opens with that `order_id`.
    Only the public Key ID reaches the browser.
 4. **`POST /api/checkout/verify`** checks `HMAC_SHA256(order_id|payment_id, key_secret)` in constant time,
-   then fetches the payment from Razorpay and requires the same order, ₹599, INR and `captured`.
+   then fetches the payment from Razorpay and requires the same order, ₹299, INR and `captured`.
    `authorized` → *processing* (the webhook finishes it); `failed` → *failed*, no token.
 5. **`POST /api/webhooks/razorpay`** verifies the raw-body HMAC with `RAZORPAY_WEBHOOK_SECRET`, records the
    `x-razorpay-event-id` once (duplicates are acknowledged and skipped), and handles `order.paid`,
@@ -25,7 +25,7 @@
 6. **Delivery email** (Resend HTTP API, `src/lib/commerce/email.ts`), English or Hindi by the buyer's page
    language. It is sent only after the order is recorded as paid, and claimed atomically per order so verify +
    webhook + retries send it once (3 attempts per claim, 5 claims per order, idempotency key). Contents: thank-you,
-   name, product and edition, order ID, receipt number, Razorpay payment reference, ₹599, payment date (IST), download
+   name, product and edition, order ID, receipt number, Razorpay payment reference, ₹299, payment date (IST), download
    instructions, support email (also Reply-To). Attachments:
    - **Payment Receipt PDF** (`src/lib/commerce/receipt.ts`): branded A4 with the official logo (header + 5% watermark),
      billed-to, order/payment details, item table, ₹ totals. Labelled a payment receipt, *not* a GST tax invoice
@@ -37,8 +37,8 @@
    status; it is recorded (`email_status`, last error) and retried by Razorpay's webhook retry or the admin
    "Retry email" button.
 6b. **Owner notification email** (Resend HTTP API, `OWNER_EMAIL`). Whenever a payment is verified, an independent,
-   separate notification is claimed and sent to `OWNER_EMAIL`. Subject: `New Purchase Received — CRAFT & CODE | ₹599`.
-   Includes full customer details (name, email, phone, language), payment details (₹599, order ID, Razorpay payment ID,
+   separate notification is claimed and sent to `OWNER_EMAIL`. Subject: `New Purchase Received — CRAFT & CODE | ₹299`.
+   Includes full customer details (name, email, phone, language), payment details (₹299, order ID, Razorpay payment ID,
    IST date), customer delivery email status, ebook attachment status, receipt status, and a link to `/admin/orders`.
    Never exposes internal credentials. Claimed atomically so retries and webhooks never produce duplicate notifications.
    If the customer email fails, the owner notification is still attempted and recorded independently.

@@ -1,4 +1,5 @@
 import "server-only";
+import { LAUNCH_PRICE_INR } from "@/data/product";
 
 /**
  * Server-only commerce configuration. Secrets are read from process.env here and never
@@ -15,7 +16,7 @@ export const PRODUCT = {
   id: "ztfc-2026",
   name: "ZERO TO FIRST CLIENT — The AI-Powered Business Starter Kit (2026 Edition)",
   shortName: "Zero to First Client",
-  amount: 59900, // paise = ₹599 launch price
+  amount: LAUNCH_PRICE_INR * 100, // paise: 29900 = ₹299 launch price (regular ₹999)
   currency: "INR" as const,
 };
 

@@ -9,7 +9,7 @@ import { getStore, type OrderStatus } from "@/lib/commerce/store";
 /**
  * POST /api/checkout/verify  { razorpay_order_id, razorpay_payment_id, razorpay_signature }
  * 1. Verifies the checkout signature (HMAC-SHA256, constant-time compare).
- * 2. Confirms the payment with Razorpay's API: same order, ₹599, INR, captured.
+ * 2. Confirms the payment with Razorpay's API: same order, the order's own amount (₹299 for new orders), INR, captured.
  * Only then is the order paid. The browser's word alone never grants access.
  */
 export async function POST(request: Request) {
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         // Razorpay unreachable: the signature is valid, so wait for the webhook / later reconciliation.
         console.warn(`[commerce] payment lookup failed for ${order.id}: ${(e as Error).message}`);
       }
-      if (payment && !paymentMatchesOrder(payment, orderId)) {
+      if (payment && !paymentMatchesOrder(payment, orderId, order.amount)) {
         console.error(`[commerce] payment ${paymentId} does not match order ${order.id}`);
         return fail(400, "payment_mismatch", "This payment doesn't match the order.");
       }

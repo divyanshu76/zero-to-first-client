@@ -171,13 +171,13 @@ test("ticker loops seamlessly and isn't announced twice", async ({ page }) => {
   expect(await track.evaluate((el) => el.querySelectorAll("a,button,[tabindex]").length)).toBe(0);
 });
 
-test("pricing shows the ₹599 launch price against the ₹999 regular price", async ({ page }) => {
+test("pricing shows the ₹299 launch price against the ₹999 regular price", async ({ page }) => {
   await page.goto("/");
   const pricing = page.locator("#pricing");
-  await expect(pricing).toContainText("₹599");
+  await expect(pricing).toContainText("₹299");
   await expect(pricing.locator("s")).toHaveText("₹999");
   await expect(pricing).toContainText("Launch offer");
-  await expect(page.locator("#top")).toContainText("₹599");
+  await expect(page.locator("#top")).toContainText("₹299");
 });
 
 test("every footer link resolves and policy pages render", async ({ page, request }) => {

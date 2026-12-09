@@ -121,7 +121,7 @@ export function buildReceiptPdf(r: ReceiptInput): Buffer {
     );
     return s * 0.62;
   };
-  /** "₹599.00", right- or left-aligned. */
+  /** "₹299.00", right- or left-aligned. */
   const money = (x: number, y: number, size: number, paise: number, opts: { bold?: boolean; color?: string; align?: "left" | "right" } = {}) => {
     const digits = num(paise);
     const total = size * 0.62 + width(digits, size, opts.bold);

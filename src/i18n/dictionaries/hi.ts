@@ -490,7 +490,7 @@ export const hi: Dictionary = {
     emailHint: "आपकी ebook और receipt यहीं भेजी जाएगी। कृपया ध्यान से जाँच लें।",
     phoneLabel: "Mobile number",
     phoneHint: "10 अंकों का भारतीय mobile number। Razorpay इसे payment updates के लिए इस्तेमाल करता है।",
-    pay: "₹599 सुरक्षित रूप से pay करें",
+    pay: "₹299 सुरक्षित रूप से pay करें",
     starting: "सुरक्षित payment शुरू हो रहा है…",
     verifying: "आपका payment confirm हो रहा है…",
     close: "बंद करें",

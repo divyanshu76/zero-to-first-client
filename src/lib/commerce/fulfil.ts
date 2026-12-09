@@ -166,7 +166,7 @@ export async function ensureDelivered(orderId: string): Promise<"sent" | "failed
 export async function reconcile(order: Order): Promise<Order> {
   if (order.status === "paid" || order.status === "refunded" || !order.razorpayPaymentId) return order;
   const payment = await fetchRazorpayPayment(order.razorpayPaymentId);
-  if (!paymentMatchesOrder(payment, order.razorpayOrderId)) return order;
+  if (!paymentMatchesOrder(payment, order.razorpayOrderId, order.amount)) return order;
   const store = getStore();
   if (payment.status === "captured") {
     const { order: paid } = await store.markPaid(order.razorpayOrderId, payment.id);

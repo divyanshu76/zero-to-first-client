@@ -32,7 +32,7 @@ async function createOrder(email: string, extra: Record<string, unknown> = {}) {
   const res = await api.post("/api/checkout/create-order", { data: { name: "Test Buyer", email, phone: MOBILE, locale: "en", ...extra } });
   return { res, body: (await res.json()) as { orderId: string; razorpayOrderId: string; amount: number; currency: string; error?: string } };
 }
-async function setPayment(orderId: string, status: string, amount = 59900, currency = "INR") {
+async function setPayment(orderId: string, status: string, amount = 29900, currency = "INR") {
   const id = `pay_${rid()}${rid()}`;
   await mock.post("/__control/payment", { data: { id, entity: "payment", order_id: orderId, amount, currency, status } });
   return id;
@@ -47,7 +47,7 @@ function webhook(event: string, payment: Record<string, unknown>, opts: { eventI
     data: body,
   });
 }
-const paymentEntity = (id: string, orderId: string, status: string, amount = 59900) => ({ id, entity: "payment", order_id: orderId, amount, currency: "INR", status });
+const paymentEntity = (id: string, orderId: string, status: string, amount = 29900) => ({ id, entity: "payment", order_id: orderId, amount, currency: "INR", status });
 
 type Mail = { subject: string; text: string; html: string; replyTo?: string; key: string; attachments: { filename: string; size: number; contentId: string | null; text: string | null }[] };
 async function emailsTo(email: string) {
@@ -64,18 +64,18 @@ test.describe("orders", () => {
     expect(body.razorpayOrderId).toMatch(/^order_/);
   });
 
-  test("2. the price is fixed on the server at ₹599 (59900 paise, INR)", async () => {
+  test("2. the price is fixed on the server at ₹299 (29900 paise, INR)", async () => {
     const { body } = await createOrder(newEmail("price"));
-    expect(body).toMatchObject({ amount: 59900, currency: "INR" });
+    expect(body).toMatchObject({ amount: 29900, currency: "INR" });
     const orders = (await (await mock.get("/__control/orders")).json()) as { id: string; requested: { amount: number; currency: string } }[];
-    expect(orders.find((o) => o.id === body.razorpayOrderId)?.requested).toMatchObject({ amount: 59900, currency: "INR" });
+    expect(orders.find((o) => o.id === body.razorpayOrderId)?.requested).toMatchObject({ amount: 29900, currency: "INR" });
   });
 
   test("3. an amount, currency or product sent by the browser is ignored, and a wrong-amount payment is refused", async () => {
     const { body } = await createOrder(newEmail("amount"), { amount: 100, currency: "USD", product: "other" });
-    expect(body).toMatchObject({ amount: 59900, currency: "INR" });
+    expect(body).toMatchObject({ amount: 29900, currency: "INR" });
     const orders = (await (await mock.get("/__control/orders")).json()) as { id: string; requested: { amount: number } }[];
-    expect(orders.find((o) => o.id === body.razorpayOrderId)?.requested.amount).toBe(59900);
+    expect(orders.find((o) => o.id === body.razorpayOrderId)?.requested.amount).toBe(29900);
     // A captured payment of ₹1 against this order must not unlock anything.
     const pay = await setPayment(body.razorpayOrderId, "captured", 100);
     const res = await verify(body.razorpayOrderId, pay);
@@ -104,12 +104,12 @@ test.describe("orders", () => {
     }
   });
 
-  test("Test Mode: an allow-listed email gets a ₹599 test order; any other email is refused by the server", async () => {
+  test("Test Mode: an allow-listed email gets a ₹299 test order; any other email is refused by the server", async () => {
     const ok = await createOrder(newEmail("owner-test"));
     expect(ok.res.status()).toBe(201);
-    expect(ok.body).toMatchObject({ amount: 59900, currency: "INR", ownerTest: true });
+    expect(ok.body).toMatchObject({ amount: 29900, currency: "INR", ownerTest: true });
     const orders = (await (await mock.get("/__control/orders")).json()) as { id: string; requested: { amount: number } }[];
-    expect(orders.find((o) => o.id === ok.body.razorpayOrderId)?.requested.amount).toBe(59900);
+    expect(orders.find((o) => o.id === ok.body.razorpayOrderId)?.requested.amount).toBe(29900);
     // Not allow-listed (including case/space variations of an outside address): refused before any Razorpay call.
     for (const email of [`someone-${rid()}@gmail.com`, `  Visitor-${rid()}@Example.com `]) {
       const no = await createOrder(email);
@@ -222,7 +222,7 @@ test.describe("webhooks", () => {
     expect(v.status).toBe("processing");
     expect((await status(v.token)).status).toBe("processing");
     // Razorpay now reports the payment captured, but no webhook has arrived.
-    await mock.post("/__control/payment", { data: { id: pay, order_id: body.razorpayOrderId, amount: 59900, currency: "INR", status: "captured" } });
+    await mock.post("/__control/payment", { data: { id: pay, order_id: body.razorpayOrderId, amount: 29900, currency: "INR", status: "captured" } });
     expect((await status(v.token)).status).toBe("paid");
     await expect.poll(async () => (await emailsTo(email)).length).toBe(1);
   });
@@ -324,7 +324,7 @@ test.describe("access and downloads", () => {
     expect((await api.get(u.toString())).status()).toBe(403);
     expect((await api.get("/api/download/file")).status()).toBe(403);
     // A full refund revokes access.
-    await webhook("refund.processed", { ...paymentEntity(`pay_${rid()}`, t.razorpayOrderId, "refunded"), amount_refunded: 59900 });
+    await webhook("refund.processed", { ...paymentEntity(`pay_${rid()}`, t.razorpayOrderId, "refunded"), amount_refunded: 29900 });
     expect((await api.post("/api/download", { data: { token: t.token } })).status()).toBe(403);
   });
 
@@ -410,7 +410,7 @@ test.describe("purchase email, receipt and ebook attachment", () => {
   test("the confirmation email has every purchase detail and support", async () => {
     const { orderId, pay, mail } = await buy(newEmail("details"));
     expect(mail.subject).toBe("Your CRAFT & CODE purchase is confirmed — ZERO TO FIRST CLIENT");
-    for (const s of ["CRAFT & CODE", "Asha Verma", "Thank you for your purchase", "ZERO TO FIRST CLIENT", "2026 Edition", orderId, pay, "₹599 INR", "IST", "Purchase confirmed", "support@buyers.test", "Download it with the button below", "receipt (PDF) is attached", "keep this link private", "30 days", "15 minutes"]) {
+    for (const s of ["CRAFT & CODE", "Asha Verma", "Thank you for your purchase", "ZERO TO FIRST CLIENT", "2026 Edition", orderId, pay, "₹299 INR", "IST", "Purchase confirmed", "support@buyers.test", "Download it with the button below", "receipt (PDF) is attached", "keep this link private", "30 days", "15 minutes"]) {
       expect(mail.text, s).toContain(s);
     }
     expect(mail.text).toMatch(/Receipt number: CC-\d{8}-[A-F0-9]{8}/);
@@ -430,7 +430,7 @@ test.describe("purchase email, receipt and ebook attachment", () => {
     expect(mail.text).not.toMatch(/supabase|storage\/v1/i);
     expect(receipt.text!.startsWith("%PDF-1.4")).toBe(true);
     expect(receipt.text).toContain("%%EOF");
-    for (const s of ["Payment Receipt", orderId, pay, "599.00", "INR", "PAID", "Asha Verma", "+91 90000 00001", "support@buyers.test", "https://craftandcode.tech", "DEADCODE LABS", "Thank you for purchasing from CRAFT & CODE.", "It is not a GST tax invoice"]) expect(receipt.text, s).toContain(s);
+    for (const s of ["Payment Receipt", orderId, pay, "299.00", "INR", "PAID", "Asha Verma", "+91 90000 00001", "support@buyers.test", "https://craftandcode.tech", "DEADCODE LABS", "Thank you for purchasing from CRAFT & CODE.", "It is not a GST tax invoice"]) expect(receipt.text, s).toContain(s);
     // The official logo is embedded (header + faint watermark).
     expect(receipt.text).toContain("/Filter /DCTDecode");
     expect(receipt.text).toContain("/ca 0.05");
@@ -482,7 +482,7 @@ test.describe("receipt download", () => {
     const p2 = await setPayment(unpaid.razorpayOrderId, "authorized");
     const { token: t2 } = await (await verify(unpaid.razorpayOrderId, p2)).json();
     expect((await api.post("/api/purchase/receipt", { data: { token: t2 } })).status()).toBe(403);
-    await webhook("refund.processed", { ...paymentEntity(pay, body.razorpayOrderId, "refunded"), amount_refunded: 59900 });
+    await webhook("refund.processed", { ...paymentEntity(pay, body.razorpayOrderId, "refunded"), amount_refunded: 29900 });
     expect((await api.post("/api/purchase/receipt", { data: { token } })).status()).toBe(403);
   });
 });
@@ -504,7 +504,7 @@ test.describe("owner email notification", () => {
     const ownerMails = await emailsTo(OWNER);
     const mail = ownerMails.find((m) => m.text.includes(body.orderId))!;
 
-    expect(mail.subject).toContain("New Purchase Received — CRAFT & CODE | ₹599");
+    expect(mail.subject).toContain("New Purchase Received — CRAFT & CODE | ₹299");
     for (const item of [
       "CRAFT & CODE",
       "Rohan Sharma",
@@ -514,7 +514,7 @@ test.describe("owner email notification", () => {
       "2026 Edition",
       body.orderId,
       pay,
-      "₹599",
+      "₹299",
       "paid",
       "IST",
       "English (en)",
@@ -760,7 +760,7 @@ test.describe("checkout in the browser", () => {
     await page.route("https://checkout.razorpay.com/v1/checkout.js", (r) => r.fulfill({ contentType: "application/javascript", body: FAKE_CHECKOUT }));
     await page.exposeFunction("__pay", async (orderId: string) => {
       const id = `pay_${rid()}${rid()}`;
-      await mock.post("/__control/payment", { data: { id, order_id: orderId, amount: 59900, currency: "INR", status: "captured" } });
+      await mock.post("/__control/payment", { data: { id, order_id: orderId, amount: 29900, currency: "INR", status: "captured" } });
       return { razorpay_order_id: orderId, razorpay_payment_id: id, razorpay_signature: checkoutSig(orderId, id) };
     });
   });
@@ -799,7 +799,7 @@ test.describe("checkout in the browser", () => {
       const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-button").click()]);
       expect(download.suggestedFilename()).toBe("ZERO_TO_FIRST_CLIENT_2026.pdf");
       // Order summary and the protected receipt download.
-      await expect(page.getByTestId("order-summary")).toContainText("₹599 INR");
+      await expect(page.getByTestId("order-summary")).toContainText("₹299 INR");
       await expect(page.getByTestId("order-summary")).toContainText("ZERO TO FIRST CLIENT");
       const [receipt] = await Promise.all([page.waitForEvent("download"), page.getByTestId("receipt-button").click()]);
       expect(receipt.suggestedFilename()).toMatch(/^Payment-Receipt-CC-\d{8}-[A-F0-9]{8}\.pdf$/);
@@ -850,8 +850,8 @@ test.describe("checkout in the browser", () => {
     await dialog.locator('input[name="email"]').fill(newEmail("owner-ui"));
     await dialog.locator('input[name="phone"]').fill(MOBILE);
     await dialog.locator('button[type="submit"]').click();
-    // The (stubbed) Razorpay window was opened with the server's ₹599 order…
-    await expect.poll(() => page.evaluate(() => (window as unknown as { __rzpOptions?: { amount: number; currency: string; order_id: string } }).__rzpOptions), { timeout: 20000 }).toMatchObject({ amount: 59900, currency: "INR" });
+    // The (stubbed) Razorpay window was opened with the server's ₹299 order…
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __rzpOptions?: { amount: number; currency: string; order_id: string } }).__rzpOptions), { timeout: 20000 }).toMatchObject({ amount: 29900, currency: "INR" });
     // …and after closing it, the owner note is shown instead of the restriction.
     await expect(dialog.getByTestId("owner-test-note")).toContainText("Owner testing is enabled. No real payment will be collected.", { timeout: 20000 });
     await expect(dialog.getByTestId("checkout-error")).not.toContainText("isn't open to customers");

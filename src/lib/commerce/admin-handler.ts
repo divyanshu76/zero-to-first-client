@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
+import { REGULAR_PRICE_INR } from "@/data/product";
 import { PRODUCT, adminCredentials, checkoutStatus, emailDriver, ebookBucket, ebookStoragePath, missingEnv, ownerEmail, razorpayKeys, resendConfig, storageDriver, storeDriver, supportEmail } from "@/lib/commerce/config";
 import { resendSenderStatus, sendIntegrationTestEmail } from "@/lib/commerce/email";
 import { ensureDelivered } from "@/lib/commerce/fulfil";
@@ -247,7 +248,7 @@ async function paymentsView(orders: Order[]) {
     evError = (e as Error).message;
   }
   const rows = orders.slice(0, 50);
-  return `<div class="cols"><section class="card"><h2>Razorpay</h2><dl class="kv"><dt>Mode</dt><dd>${mode === "live" ? badge("failed").replace("failed", "LIVE") : mode === "test" ? '<span class="b warn">TEST MODE</span>' : "—"}</dd><dt>Key ID</dt><dd>${keyId ? "configured" : "missing"}</dd><dt>Webhook secret</dt><dd>${webhookSecret ? "configured · signatures verified on the raw body" : "missing"}</dd><dt>Price</dt><dd>${inr(PRODUCT.amount)} ${PRODUCT.currency}, fixed on the server</dd></dl></section>
+  return `<div class="cols"><section class="card"><h2>Razorpay</h2><dl class="kv"><dt>Mode</dt><dd>${mode === "live" ? badge("failed").replace("failed", "LIVE") : mode === "test" ? '<span class="b warn">TEST MODE</span>' : "—"}</dd><dt>Key ID</dt><dd>${keyId ? "configured" : "missing"}</dd><dt>Webhook secret</dt><dd>${webhookSecret ? "configured · signatures verified on the raw body" : "missing"}</dd><dt>Price</dt><dd>${inr(PRODUCT.amount)} ${PRODUCT.currency} launch price, fixed on the server · regular ${inr(REGULAR_PRICE_INR * 100)} (${inr(REGULAR_PRICE_INR * 100 - PRODUCT.amount)} / ${Math.round((1 - PRODUCT.amount / (REGULAR_PRICE_INR * 100)) * 100)}% off)</dd></dl></section>
 <section class="card"><h2>Recent verified webhooks</h2><p class="sub">Only events with a valid signature are stored; each event ID is processed once.</p>${evError ? `<p class="note bad">${esc(evError)}</p>` : events.length ? `<div class="tw"><table><thead><tr><th>Event</th><th>Received (IST)</th><th>ID</th></tr></thead><tbody>${events.map((e) => `<tr><td>${esc(e.type)}</td><td class="nw">${ist(e.receivedAt)}</td><td><code>${esc(e.eventId.slice(0, 18))}…</code></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">No webhooks received yet.</div>`}</section></div>
 <section class="card"><h2>Payments</h2><p class="sub">Latest 50 orders. There is deliberately no "mark as paid" control.</p>
 <div class="tw">${rows.length ? `<table><thead><tr><th>Order</th><th>Razorpay order</th><th>Payment ID</th><th class="r">Amount</th><th>Status</th><th>Paid (IST)</th></tr></thead><tbody>${rows

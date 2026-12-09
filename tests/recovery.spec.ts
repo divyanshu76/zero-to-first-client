@@ -77,7 +77,7 @@ const reminders = async (email: string) => (await emailsTo(email)).filter((m) =>
 const deliveries = async (email: string) => (await emailsTo(email)).filter((m) => m.subject.includes("purchase is confirmed"));
 const adminPost = (form: Record<string, string>, at?: number) => api.post("/admin/recovery", { headers: { ...auth(), ...(at ? { "x-recovery-test-now": String(at) } : {}) }, form });
 async function setPayment(razorpayOrderId: string, status: string, id = `pay_${rid()}${rid()}`) {
-  await mock.post("/__control/payment", { data: { id, entity: "payment", order_id: razorpayOrderId, amount: 59900, currency: "INR", status } });
+  await mock.post("/__control/payment", { data: { id, entity: "payment", order_id: razorpayOrderId, amount: 29900, currency: "INR", status } });
   return id;
 }
 async function payAndVerify(o: Created) {
@@ -111,7 +111,7 @@ test("1. 30-minute and 24-hour reminders go to an opted-in checkout exactly once
   expect(mails).toHaveLength(1);
   const m = mails[0];
   expect(m.subject).toBe("Still interested in Zero to First Client? 🚀");
-  for (const s of ["Hi Asha,", "ZERO TO FIRST CLIENT", "142-page PDF", "10 chapters", "141 AI prompts", "20 templates", "7 calculator sheets", "24 diagrams", "₹599", "reminder 1 of 2", "support@buyers.test"]) expect(m.text).toContain(s);
+  for (const s of ["Hi Asha,", "ZERO TO FIRST CLIENT", "142-page PDF", "10 chapters", "141 AI prompts", "20 templates", "7 calculator sheets", "24 diagrams", "₹299", "reminder 1 of 2", "support@buyers.test"]) expect(m.text).toContain(s);
   expect(m.text).toMatch(/Continue checkout: http:\/\/localhost:3301\/#resume=[A-Za-z0-9_-]{43}/);
   expect(m.text).not.toMatch(/discount|guarantee|% off/i);
   expect(m.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
@@ -752,7 +752,7 @@ test("34. the WhatsApp link restores the checkout like the email link, and is re
   await expect(dialog.locator('input[name="email"]')).toHaveValue(o.email);
   await expect(dialog.locator('input[name="phone"]')).toHaveValue(MOBILE);
 
-  // Paying creates a fresh ₹599 order (the old Razorpay order is never reused); afterwards the
+  // Paying creates a fresh ₹299 order (the old Razorpay order is never reused); afterwards the
   // link stops working and no further WhatsApp follow-up is offered.
   const fresh = await order("wa-resume", { email: false }, { email: o.email, resumeToken: token });
   expect(fresh.razorpayOrderId).not.toBe(o.razorpayOrderId);
@@ -769,7 +769,7 @@ test("35. the 2nd reminder has its own premium design; the 1st is unchanged", as
   expect(first.subject).toBe("Still interested in Zero to First Client? 🚀");
   expect(first.text).toContain("reminder 1 of 2");
   expect(second.subject).toBe("Your copy of Zero to First Client is ready when you are");
-  for (const s of ["• 142 page PDF", "• 10 chapters", "• 141 AI prompts", "• 20 templates", "• 7 calculator sheets", "• 24 diagrams", "Launch price: ₹599 (regular ₹999)", "reminder 2 of 2", "Complete Your Purchase:"]) expect(second.text).toContain(s);
+  for (const s of ["• 142 page PDF", "• 10 chapters", "• 141 AI prompts", "• 20 templates", "• 7 calculator sheets", "• 24 diagrams", "Launch price: ₹299 (regular ₹999)", "reminder 2 of 2", "Complete Your Purchase:"]) expect(second.text).toContain(s);
   expect(second.html).toContain("Complete Your Purchase →");
   expect(second.html).toMatch(/href="http:\/\/localhost:3301\/#resume=[A-Za-z0-9_-]{43}"/);
   expect(second.text).not.toMatch(/guarantee|hurry|last chance|only today|act now|expires/i);

@@ -46,7 +46,7 @@ src/app/                       layout (metadata, fonts), page, not-found, and th
                                privacy, terms, refund, delivery, disclaimer, copyright, contact;
                                sitemap.ts, robots.ts, icon.svg, OG/Twitter images,
                                api/webhooks/razorpay
-src/data/product.ts            ★ Brand, product facts, pricing (₹599 / ₹999), checkout and support config
+src/data/product.ts            ★ Brand, product facts, pricing (₹299 / ₹999), checkout and support config
 src/data/chapters.ts           10 chapters and 4 stages
 src/data/resources.ts          Prompts, templates, calculators, deliverables
 src/data/content.ts            Section copy, applications, previews

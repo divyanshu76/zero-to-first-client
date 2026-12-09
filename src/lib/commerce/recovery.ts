@@ -83,7 +83,7 @@ export function whatsappUrl(phone: string | null, text = whatsappMessage("https:
 /**
  * The WhatsApp link the admin opens: the same secure resume mechanism as the email. The token is
  * stored only as a hash, lasts 7 days, works only while nothing has been bought with that email,
- * and pre-fills name, email and mobile; paying always creates a fresh ₹599 order. With the
+ * and pre-fills name, email and mobile; paying always creates a fresh order at the current price. With the
  * recovery secret configured, reopening the chat for the same checkout gives the same link.
  */
 export async function whatsappRecoveryUrl(order: Order, now = Date.now()) {
@@ -231,7 +231,7 @@ export async function checkPayment(order: Order): Promise<PaymentCheck> {
     return "unknown";
   }
   const captured = payments.filter((p) => p.status === "captured");
-  const good = captured.find((p) => paymentMatchesOrder(p, order.razorpayOrderId));
+  const good = captured.find((p) => paymentMatchesOrder(p, order.razorpayOrderId, order.amount));
   if (good) {
     // Same atomic transition the webhook uses; ensureDelivered claims each email once.
     const { order: paid } = await getStore().markPaid(order.razorpayOrderId, good.id);

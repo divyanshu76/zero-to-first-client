@@ -77,7 +77,12 @@ export async function fetchRazorpayOrderPayments(razorpayOrderId: string) {
   return res.items;
 }
 
-/** A payment counts only if it belongs to our order, for the exact amount and currency. */
-export function paymentMatchesOrder(p: RazorpayPayment, razorpayOrderId: string) {
-  return p.order_id === razorpayOrderId && p.amount === PRODUCT.amount && p.currency === PRODUCT.currency;
+/**
+ * A payment counts only if it belongs to our order, for the exact amount and currency the server
+ * set on that order when it created it (`expectedAmount`, paise, from our database — never from the
+ * browser). New orders are created at PRODUCT.amount; an order created before a price change keeps
+ * its own amount, so a payment for it is neither rejected nor accepted at the wrong price.
+ */
+export function paymentMatchesOrder(p: RazorpayPayment, razorpayOrderId: string, expectedAmount: number) {
+  return p.order_id === razorpayOrderId && Number.isInteger(expectedAmount) && expectedAmount > 0 && p.amount === expectedAmount && p.currency === PRODUCT.currency;
 }

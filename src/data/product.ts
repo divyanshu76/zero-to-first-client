@@ -11,7 +11,7 @@ export type CurrencyCode = "INR" | "USD";
 
 export type PriceConfig = {
   currency: CurrencyCode;
-  /** Price the buyer pays, in major units (599 = ₹599). `null` = not offered in this currency. */
+  /** Price the buyer pays, in major units (299 = ₹299). `null` = not offered in this currency. */
   amount: number | null;
   /** Regular/reference price, shown struck through. Must be a genuine price (see LAUNCH_CHECKLIST). */
   compareAt: number | null;
@@ -84,14 +84,23 @@ export const stats = [
 ] as const;
 
 /**
- * Launch pricing. ₹599 launch price, ₹999 regular price. Env vars can override both
- * without a code change. USD stays off until a USD price is confirmed.
+ * The INR prices, in rupees: the one place they are defined. The server charges exactly
+ * LAUNCH_PRICE_INR (src/lib/commerce/config.ts derives its paise amount from it), and the site
+ * shows it against REGULAR_PRICE_INR (₹299 vs ₹999 = ₹700 / 70% off).
+ */
+export const LAUNCH_PRICE_INR = 299;
+export const REGULAR_PRICE_INR = 999;
+
+/**
+ * Launch pricing. ₹299 launch price, ₹999 regular price. Env vars can override the displayed
+ * values (none are set in production); the amount actually charged is always LAUNCH_PRICE_INR.
+ * USD stays off until a USD price is confirmed.
  */
 export const pricing: Record<CurrencyCode, PriceConfig> = {
   INR: {
     currency: "INR",
-    amount: num(process.env.NEXT_PUBLIC_PRICE_INR, 599),
-    compareAt: num(process.env.NEXT_PUBLIC_COMPARE_AT_INR, 999),
+    amount: num(process.env.NEXT_PUBLIC_PRICE_INR, LAUNCH_PRICE_INR),
+    compareAt: num(process.env.NEXT_PUBLIC_COMPARE_AT_INR, REGULAR_PRICE_INR),
     checkoutUrl: env(process.env.NEXT_PUBLIC_CHECKOUT_URL_INR),
     note: env(process.env.NEXT_PUBLIC_PRICE_NOTE_INR),
   },

@@ -10,14 +10,14 @@ Nothing on this list has been invented on the site. Until each item is supplied,
 - [ ] **Grievance officer name and email** → `NEXT_PUBLIC_GRIEVANCE_OFFICER`, `NEXT_PUBLIC_GRIEVANCE_EMAIL`
 - [ ] Whether a **postal address** and **GSTIN** must be displayed. Have your CA or advocate confirm; neither is shown or invented.
 
-## Pricing (₹599 launch / ₹999 regular)
+## Pricing (₹299 launch / ₹999 regular)
 - [ ] Confirm **₹999 is a genuine regular price**, i.e. one the product is or will actually be sold at. A strike-through "regular" price that was never charged can count as a misleading price under India's consumer-protection rules on dark patterns.
-- [ ] Confirm whether ₹599 **includes GST** and set `NEXT_PUBLIC_PRICE_NOTE_INR` (e.g. "Inclusive of all taxes").
-- [ ] When creating the Razorpay Payment Page, set the amount to **exactly ₹599**. The site can't enforce the hosted page's amount, so check it with a real test payment.
+- [ ] Confirm whether ₹299 **includes GST** and set `NEXT_PUBLIC_PRICE_NOTE_INR` (e.g. "Inclusive of all taxes").
+- [ ] When creating the Razorpay Payment Page, set the amount to **exactly ₹299**. The site can't enforce the hosted page's amount, so check it with a real test payment.
 - [ ] No deadline, countdown or quantity limit is shown. Add one only if it's real and enforced.
 
 ## Checkout and delivery (see docs/PAYMENTS_AND_DELIVERY.md)
-- [ ] Razorpay account live; Payment Page created at ₹599 → `NEXT_PUBLIC_CHECKOUT_URL_INR`
+- [ ] Razorpay account live; Payment Page created at ₹299 → `NEXT_PUBLIC_CHECKOUT_URL_INR`
 - [ ] Webhook `POST /api/webhooks/razorpay` configured with `RAZORPAY_WEBHOOK_SECRET`; signature verification is already implemented
 - [ ] `fulfillOrder()` implemented: idempotent by payment id, a time-limited signed download link from private storage, and the email sent
 - [ ] Paid files moved off the public resource hub

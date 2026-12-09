@@ -70,7 +70,7 @@ link always stops all channels, as the Privacy Policy promises.
 Personal links in both channels: the email's "Continue checkout" button and the manual WhatsApp
 message carry the same kind of resume link (/#resume=<token>). It pre-fills name, email and mobile,
 works for 7 days, and stops working once anything is bought with that email. Paying always creates a
-fresh ₹599 order linked to the old one. The WhatsApp link is created only when the admin clicks the
+fresh order at the current price (₹299) linked to the old one. The WhatsApp link is created only when the admin clicks the
 WhatsApp button; reopening the chat for the same checkout gives the same link.
 
 Email design: reminder 1 is the short "Still interested" email. Reminder 2 (the 24-hour one, or a

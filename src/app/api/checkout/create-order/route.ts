@@ -43,7 +43,7 @@ async function recordConsent(orderId: string, email: string, body: Record<string
 
 /**
  * POST /api/checkout/create-order  { name, email, phone, locale }
- * Creates a Razorpay order for the server-defined price (₹599 = 59900 paise). Any amount,
+ * Creates a Razorpay order for the server-defined price (₹299 = 29900 paise). Any amount,
  * currency or product sent by the browser is ignored.
  */
 export async function POST(request: Request) {

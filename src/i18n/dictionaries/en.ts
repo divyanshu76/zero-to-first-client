@@ -488,7 +488,7 @@ export const en = {
     emailHint: "Your ebook and receipt are sent here. Please check it carefully.",
     phoneLabel: "Mobile number",
     phoneHint: "10-digit Indian mobile number. Razorpay uses it for payment updates.",
-    pay: "Pay ₹599 securely",
+    pay: "Pay ₹299 securely",
     starting: "Starting secure payment…",
     verifying: "Confirming your payment…",
     close: "Close",

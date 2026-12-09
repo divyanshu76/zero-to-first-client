@@ -46,7 +46,7 @@ test.describe("Hindi pages", () => {
     const sections = await page.locator("main > section").evaluateAll((els) => els.map((e) => /[ऀ-ॿ]/.test((e as HTMLElement).innerText)));
     expect(sections.every(Boolean)).toBe(true);
     // Product facts and prices don't change between languages.
-    for (const fact of ["₹599", "₹999", "142", "141"]) await expect(page.locator("main")).toContainText(fact);
+    for (const fact of ["₹299", "₹999", "142", "141"]) await expect(page.locator("main")).toContainText(fact);
   });
 
   for (const slug of POLICY_SLUGS) {
@@ -157,7 +157,7 @@ test("hero shows the launch offer with the regular price in both languages", asy
   for (const path of ["/", "/hi"]) {
     await page.goto(path);
     const hero = page.locator("#top");
-    await expect(hero).toContainText("₹599");
+    await expect(hero).toContainText("₹299");
     await expect(hero.locator("s")).toHaveText("₹999");
     await expect(hero).toContainText("Launch offer");
   }

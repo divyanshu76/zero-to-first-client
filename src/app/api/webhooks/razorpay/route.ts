@@ -71,7 +71,7 @@ async function handle(type: string, event: Event): Promise<string> {
   switch (type) {
     case "order.paid":
     case "payment.captured": {
-      if (p.status !== "captured" || !paymentMatchesOrder(p, order.razorpayOrderId)) {
+      if (p.status !== "captured" || !paymentMatchesOrder(p, order.razorpayOrderId, order.amount)) {
         console.error(`[commerce] webhook ${type}: payment ${p.id} does not match order ${order.id}`);
         return "ignored:mismatch";
       }
